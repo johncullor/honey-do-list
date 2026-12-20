@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fdf3e7">
+<title>Honey-Do List — No more "I thought you knew"</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,5 90,27 90,73 50,95 10,73 10,27' fill='%23f6c453' stroke='%23e8a33d' stroke-width='5'/%3E%3Cpath d='M50 68c-14-10-20-16-20-24 0-6 5-10 10-10 5 0 8 3 10 6 2-3 5-6 10-6 5 0 10 4 10 10 0 8-6 14-20 24z' fill='%23e86a92'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#fdf6ec; --blush:#fde8ee; --pink:#e86a92; --pink-deep:#d14d7c;
+    --mint:#e2f4e8; --mint-deep:#3d9b6c; --sky:#e3f0fb; --sky-deep:#4a86c5;
+    --lav:#efe7fa; --lav-deep:#7d5fc0; --butter:#fdf0d0; --honey:#e8a33d;
+    --peach:#fde9dc; --ink:#4a3a32; --soft:#8a766a; --card:#fffdf9;
+    --shadow:0 4px 18px rgba(180,130,90,.16);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      repeating-linear-gradient(0deg, rgba(232,106,146,.05) 0 26px, transparent 26px 52px),
+      repeating-linear-gradient(90deg, rgba(232,106,146,.05) 0 26px, transparent 26px 52px),
+      var(--cream);
+    color:var(--ink); font-size:19px; line-height:1.45;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 90px}
+  h1,h2,h3{font-family:"Baloo 2","Comic Sans MS","Segoe UI",system-ui,sans-serif;margin:0}
+  .hand{font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive}
+
+  /* hero */
+  .hero{
+    background:linear-gradient(160deg,var(--butter),var(--blush) 70%);
+    border:3px dashed var(--honey); border-radius:28px;
+    padding:26px 20px 20px; text-align:center; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .hero .bee{font-size:15px;letter-spacing:2px;color:var(--soft)}
+  .hero h1{font-size:44px;line-height:1.05;color:#7a4a1e}
+  .hero h1 .honey-word{color:var(--honey)}
+  .hero .tag{font-size:23px;color:var(--pink-deep);margin-top:6px}
+  .hero p{margin:10px auto 4px;max-width:460px;color:#6b5546}
+  .steps{display:flex;gap:8px;margin-top:16px}
+  .step{flex:1;background:rgba(255,255,255,.75);border-radius:16px;padding:10px 6px;font-size:15px}
+  .step b{display:block;font-size:22px}
+  .hexrow{display:flex;justify-content:center;gap:4px;margin-top:14px}
+  .hex{width:26px;height:30px;background:var(--butter);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+  .hex:nth-child(2){background:#f6c453}.hex:nth-child(3){background:var(--blush)}
+  .hex:nth-child(4){background:#f6c453}.hex:nth-child(5){background:var(--butter)}
+
+  .card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:20px;margin-top:18px;border:2px solid #f7e8d5}
+  .card h2{font-size:27px;margin-bottom:6px}
+  .card .sub{color:var(--soft);margin:0 0 14px}
+
+  label{display:block;font-weight:700;margin:14px 0 6px;font-size:18px}
+  input[type=text],input[type=date],textarea,select{
+    width:100%;font-size:20px;padding:14px 16px;border:2px solid #eeddc8;
+    border-radius:16px;background:#fff;color:var(--ink);font-family:inherit;
+  }
+  input:focus,textarea:focus,select:focus{outline:3px solid var(--blush);border-color:var(--pink)}
+  textarea{min-height:64px;resize:vertical}
+
+  button{
+    font-family:inherit;font-size:20px;font-weight:700;cursor:pointer;
+    border:none;border-radius:999px;padding:15px 24px;transition:transform .08s;
+  }
+  button:active{transform:scale(.97)}
+  .btn-pink{background:linear-gradient(160deg,var(--pink),var(--pink-deep));color:#fff;box-shadow:0 4px 14px rgba(209,77,124,.35)}
+  .btn-mint{background:linear-gradient(160deg,#57b982,var(--mint-deep));color:#fff}
+  .btn-soft{background:var(--lav);color:var(--lav-deep)}
+  .btn-ghost{background:transparent;color:var(--soft);font-size:16px;padding:8px 12px}
+  .btn-wide{width:100%;margin-top:16px}
+  .btn-small{font-size:16px;padding:10px 16px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{
+    background:var(--sky);color:#35608f;border:2px solid #cfe3f5;
+    font-size:16px;font-weight:600;padding:9px 15px;border-radius:999px;
+  }
+  .chip.reward{background:var(--blush);color:var(--pink-deep);border-color:#f8cdd9}
+  .chip.selected{background:var(--pink);color:#fff;border-color:var(--pink)}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;background:#fff;border:2px solid #eeddc8;color:var(--soft);font-size:17px;padding:12px 4px}
+  .seg button.selected{background:var(--butter);border-color:var(--honey);color:#7a4a1e}
+
+  .codebox{
+    background:var(--butter);border:3px dashed var(--honey);border-radius:20px;
+    text-align:center;padding:16px;margin:14px 0;
+  }
+  .codebox .code{font-size:42px;font-weight:800;letter-spacing:4px;color:#7a4a1e;font-family:"Courier New",monospace}
+  .codebox p{margin:4px 0 0;color:#8a6a3d}
+
+  .who{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .avatar{
+    width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:800;color:#fff;flex:none;
+  }
+  .av-a{background:linear-gradient(150deg,var(--pink),var(--pink-deep))}
+  .av-b{background:linear-gradient(150deg,#57b982,var(--mint-deep))}
+  .who .names{font-size:21px;font-weight:700}
+  .who .status{color:var(--soft);font-size:16px}
+  .live-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--mint-deep);margin-right:5px;vertical-align:middle}
+
+  .harmony{height:22px;background:#f3e7d8;border-radius:999px;overflow:hidden;margin-top:8px}
+  .harmony-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--honey),var(--pink));transition:width .6s}
+  .counts{display:flex;gap:8px;margin-top:14px;text-align:center}
+  .count{flex:1;border-radius:16px;padding:10px 4px}
+  .count b{display:block;font-size:28px}
+  .count span{font-size:14px;color:var(--soft)}
+  .count.c-open{background:var(--sky)} .count.c-done{background:var(--mint)} .count.c-owed{background:var(--blush)}
+  .score{display:flex;gap:8px;margin-top:10px}
+  .score div{flex:1;text-align:center;background:var(--lav);border-radius:16px;padding:10px 4px;font-size:16px}
+  .score b{display:block;font-size:24px;color:var(--lav-deep)}
+
+  .task{border:2px solid #f3e3cf;border-radius:20px;padding:16px;margin-top:12px;background:#fff}
+  .task.urgent{border-color:#f3b8c6;background:#fff7f9}
+  .task .t-title{font-size:22px;font-weight:700;line-height:1.3}
+  .task .t-meta{color:var(--soft);font-size:16px;margin-top:4px}
+  .badge{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:3px 11px;margin-right:6px;vertical-align:middle}
+  .b-whenever{background:var(--mint);color:var(--mint-deep)}
+  .b-soon{background:var(--butter);color:#9a6a1d}
+  .b-urgent{background:#fbd3dd;color:var(--pink-deep)}
+  .b-reward{background:var(--blush);color:var(--pink-deep)}
+  .task .t-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .task .t-actions .btn-mint{flex:1;min-width:170px}
+  .done-task{opacity:.75}
+  .done-task .t-title{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:3px}
+
+  .owed{border:2px dashed var(--pink);background:#fff7fa;border-radius:20px;padding:16px;margin-top:12px}
+  .empty{text-align:center;color:var(--soft);padding:22px 10px;font-size:19px}
+  .empty .big{font-size:40px;display:block;margin-bottom:6px}
+
+  #toasts{position:fixed;left:12px;right:12px;bottom:14px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+  .toast{
+    background:#4a3a32;color:#fff;border-radius:18px;padding:14px 20px;font-size:18px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:560px;text-align:center;
+    animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop{from{transform:translateY(24px) scale(.92);opacity:0}}
+  .confetti{position:fixed;top:-14px;z-index:60;width:12px;height:18px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  .error{background:#fde8ee;color:var(--pink-deep);border-radius:14px;padding:12px 16px;margin-top:12px;font-weight:600;display:none}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--soft);margin:22px 0 4px;font-weight:700}
+  .divider::before,.divider::after{content:"";flex:1;border-top:2px dashed #eeddc8}
+  details summary{cursor:pointer;font-weight:700;font-size:20px;padding:6px 0}
+  .footer{text-align:center;color:var(--soft);font-size:15px;margin-top:26px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="bee">~ a little list for two ~</div>
+    <h1><span class="honey-word">Honey</span>-Do List</h1>
+    <div class="tag hand">No more "I thought you knew"</div>
+    <p>Put it on the list, honey. It lands right on their phone — and when it's done, you hear about it. Sweeten the deal with a reward if you like.</p>
+    <div class="steps">
+      <div class="step"><b>1</b>Ask sweetly</div>
+      <div class="step"><b>2</b>They do it</div>
+      <div class="step"><b>3</b>Reward time</div>
+    </div>
+    <div class="hexrow"><div class="hex"></div><div class="hex"></div><div class="hex"></div><div class="hex"></div><div class="hex"></div></div>
+  </div>
+
+  <!-- ======== WELCOME / JOIN ======== -->
+  <section id="welcome" class="hidden">
+    <div class="card">
+      <h2>Start your list</h2>
+      <p class="sub">One of you starts it, the other joins with a code. No passwords, no email — just the two of you.</p>
+      <label for="createName">Your name</label>
+      <input type="text" id="createName" placeholder="e.g. Pam" autocomplete="name" maxlength="40">
+      <button class="btn-pink btn-wide" id="createBtn">Start our list</button>
+      <div class="divider">or</div>
+      <h2 style="margin-top:10px">Join your honey's list</h2>
+      <p class="sub">They'll give you an 8-letter code.</p>
+      <label for="joinName">Your name</label>
+      <input type="text" id="joinName" placeholder="e.g. John" autocomplete="name" maxlength="40">
+      <label for="joinCode">Couple code</label>
+      <input type="text" id="joinCode" placeholder="ABCD-EFGH" maxlength="12" style="text-transform:uppercase;letter-spacing:3px;font-weight:700">
+      <button class="btn-mint btn-wide" id="joinBtn">Join the list</button>
+      <div class="error" id="welcomeError"></div>
+    </div>
+  </section>
+
+  <!-- ======== APP ======== -->
+  <main id="app" class="hidden">
+    <div class="card">
+      <div class="who">
+        <div class="avatar av-a" id="myAvatar">?</div>
+        <div style="flex:1;min-width:180px">
+          <div class="names" id="whoNames"></div>
+          <div class="status"><span class="live-dot"></span><span id="syncStatus">Synced — same list on both phones</span></div>
+        </div>
+      </div>
+      <div id="inviteBox"></div>
+      <div style="margin-top:16px">
+        <b>Household Harmony</b> <span id="harmonyPct" style="color:var(--soft)"></span>
+        <div class="harmony"><div class="harmony-fill" id="harmonyFill" style="width:0%"></div></div>
+      </div>
+      <div class="counts">
+        <div class="count c-open"><b id="countOpen">0</b><span>still to do</span></div>
+        <div class="count c-done"><b id="countDone">0</b><span>done &amp; dusted</span></div>
+        <div class="count c-owed"><b id="countOwed">0</b><span>rewards owed</span></div>
+      </div>
+      <div class="score" id="scoreboard"></div>
+      <div id="pushBox" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Honey, could you…?</h2>
+      <p class="sub" id="askSub">Ask sweetly. It goes straight to their list.</p>
+      <div class="chips" id="quickIdeas"></div>
+      <label for="taskTitle">The honey-do</label>
+      <input type="text" id="taskTitle" placeholder="Fix the leaky faucet" maxlength="140">
+      <label for="taskNotes">Notes <span style="color:var(--soft);font-weight:400">(optional)</span></label>
+      <textarea id="taskNotes" placeholder="The one in the kitchen, it drips all night…" maxlength="500"></textarea>
+      <label>How soon?</label>
+      <div class="seg" id="urgencySeg">
+        <button type="button" data-u="Whenever" class="selected">Whenever</button>
+        <button type="button" data-u="Soon">Soon</button>
+        <button type="button" data-u="Urgent">Urgent</button>
+      </div>
+      <label for="taskDue">Due date <span style="color:var(--soft);font-weight:400">(optional)</span></label>
+      <input type="date" id="taskDue">
+      <label>Sweeten the deal <span style="color:var(--soft);font-weight:400">— "if you do this, I'll do this"</span></label>
+      <div class="chips" id="rewardChips"></div>
+      <input type="text" id="taskReward" placeholder="…or write your own reward" maxlength="80" style="margin-top:10px">
+      <button class="btn-pink btn-wide" id="addBtn">Put it on their list</button>
+      <div class="error" id="addError"></div>
+    </div>
+
+    <div class="card" id="owedCard">
+      <h2>Sweet rewards owed</h2>
+      <p class="sub">Earned fair and square. Time to pay up, honey.</p>
+      <div id="owedList"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="openHeading">On the list</h2>
+      <div id="openList"></div>
+    </div>
+
+    <div class="card">
+      <details id="doneDetails">
+        <summary>Done &amp; dusted (<span id="doneCountLabel">0</span>)</summary>
+        <div id="doneList"></div>
+      </details>
+    </div>
+
+    <div style="text-align:center;margin-top:18px">
+      <button class="btn-ghost" id="leaveBtn">Leave this list on this phone</button>
+    </div>
+  </main>
+
+  <p class="footer">Honey-Do List — ask sweetly, do it gladly, reward generously.</p>
+</div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const QUICK_IDEAS = ['Fix the leaky faucet', 'Take out the trash', 'Mow the lawn',
+  'Hang that picture', 'Change the furnace filter', 'Clean the gutters',
+  'Fix the squeaky door', 'Wash the car', 'Pick up groceries'];
+const REWARD_IDEAS = ['Back rub', 'Foot rub', 'Pick the movie', 'Favorite dinner',
+  'Breakfast in bed', 'Ice cream run', 'An hour of peace and quiet', 'Slow dance in the kitchen'];
+
+let identity = null; // { code, memberId }
+try { identity = JSON.parse(localStorage.getItem('honeydo-identity') || 'null'); } catch {}
+let list = null;
+let lastEventId = localStorage.getItem('honeydo-last-event') || '';
+let firstLoad = true;
+let pushConfig = { pushEnabled: false, vapidPublicKey: null };
+
+function saveIdentity() {
+  if (identity) localStorage.setItem('honeydo-identity', JSON.stringify(identity));
+  else localStorage.removeItem('honeydo-identity');
+}
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  return data;
+}
+function toast(text) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 6000);
+}
+function confetti() {
+  const colors = ['#f6c453', '#e86a92', '#57b982', '#7d5fc0', '#4a86c5', '#f2a65a'];
+  for (let i = 0; i < 42; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[i % colors.length];
+    el.style.animationDuration = 1.6 + Math.random() * 1.6 + 's';
+    el.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+}
+function showError(id, msg) {
+  const el = $(id);
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+const prettyCode = (code) => code.slice(0, 4) + '-' + code.slice(4);
+
+// ---------- welcome ----------
+async function createList() {
+  const name = $('createName').value.trim();
+  if (!name) return showError('welcomeError', 'Put your name in first, honey.');
+  try {
+    const data = await api('POST', '/api/lists', { name });
+    identity = { code: data.code, memberId: data.memberId };
+    saveIdentity();
+    list = data.list;
+    firstLoad = true;
+    enterApp();
+    toast('Your list is started! Share the code with your honey.');
+  } catch (e) { showError('welcomeError', e.message); }
+}
+async function joinList() {
+  const name = $('joinName').value.trim();
+  const code = $('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!name) return showError('welcomeError', 'Put your name in first, honey.');
+  if (code.length < 6) return showError('welcomeError', 'That code looks too short.');
+  try {
+    const data = await api('POST', '/api/lists/' + code + '/join', { name });
+    identity = { code: data.code, memberId: data.memberId };
+    saveIdentity();
+    list = data.list;
+    firstLoad = true;
+    enterApp();
+    toast('You are in! Same list, both phones.');
+  } catch (e) { showError('welcomeError', e.message); }
+}
+$('createBtn').addEventListener('click', createList);
+$('joinBtn').addEventListener('click', joinList);
+
+// ---------- app ----------
+function me() { return list.members.find((m) => m.id === identity.memberId); }
+function partner() { return list.members.find((m) => m.id !== identity.memberId) || null; }
+
+function enterApp() {
+  $('welcome').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  render();
+  maybeOfferPush();
+  poll();
+}
+
+function render() {
+  if (!list) return;
+  const mine = me(), other = partner();
+  $('myAvatar').textContent = (mine.name[0] || '?').toUpperCase();
+  $('whoNames').textContent = other ? mine.name + ' & ' + other.name : mine.name + ' (waiting for your honey)';
+  $('askSub').textContent = other
+    ? 'Ask sweetly. It goes straight to ' + other.name + "'s list."
+    : 'Ask sweetly. When your honey joins, they will see it all.';
+  $('openHeading').textContent = 'On the list';
+
+  // invite box until partner joins
+  $('inviteBox').innerHTML = other ? '' :
+    '<div class="codebox"><p>Give this code to your honey:</p>' +
+    '<div class="code">' + esc(prettyCode(list.code)) + '</div>' +
+    '<p>They open this same page, tap "Join", and type the code.</p>' +
+    '<button class="btn-soft btn-small" id="shareCodeBtn" style="margin-top:10px">Share the code</button></div>';
+  const shareBtn = $('shareCodeBtn');
+  if (shareBtn) shareBtn.addEventListener('click', async () => {
+    const text = 'Join my Honey-Do List! Open ' + location.origin +
+      ' and enter code ' + prettyCode(list.code);
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch {} }
+    try { await navigator.clipboard.writeText(text); toast('Copied! Paste it in a text to your honey.'); }
+    catch { toast(text); }
+  });
+
+  const open = list.tasks.filter((t) => t.status === 'open');
+  const done = list.tasks.filter((t) => t.status === 'done');
+  const owed = list.tasks.filter((t) => t.reward && t.rewardStatus === 'owed');
+  $('countOpen').textContent = open.length;
+  $('countDone').textContent = done.length;
+  $('countOwed').textContent = owed.length;
+  $('doneCountLabel').textContent = done.length;
+  const total = open.length + done.length;
+  const pct = total ? Math.round((done.length / total) * 100) : 100;
+  $('harmonyFill').style.width = pct + '%';
+  $('harmonyPct').textContent = total ? pct + '% done' : 'all clear';
+
+  // friendly scoreboard: jobs finished by each person
+  $('scoreboard').innerHTML = list.members.map((m) => {
+    const n = done.filter((t) => t.doneByName === m.name).length;
+    return '<div><b>' + n + '</b>' + esc(m.name) + ' finished</div>';
+  }).join('');
+
+  // rewards owed
+  $('owedCard').style.display = owed.length ? '' : 'none';
+  $('owedList').innerHTML = owed.map((t) =>
+    '<div class="owed"><div class="t-title" style="font-size:21px;font-weight:700">' + esc(t.reward) + '</div>' +
+    '<div class="t-meta" style="color:var(--soft)">for "' + esc(t.title) + '" — finished by ' + esc(t.doneByName) + '</div>' +
+    '<div class="t-actions" style="display:flex;margin-top:10px">' +
+    '<button class="btn-pink btn-small" data-action="reward-paid" data-id="' + t.id + '">Paid up ✓</button></div></div>'
+  ).join('');
+
+  // open tasks: mine to do first, then ones I asked for
+  const forMe = open.filter((t) => t.askedBy !== identity.memberId);
+  const askedByMe = open.filter((t) => t.askedBy === identity.memberId);
+  let html = '';
+  if (forMe.length) html += '<h3 style="margin:8px 0 2px;color:var(--mint-deep)">For you, honey</h3>' + forMe.map(taskHtml).join('');
+  if (askedByMe.length) html += '<h3 style="margin:16px 0 2px;color:var(--pink-deep)">You asked for</h3>' + askedByMe.map(taskHtml).join('');
+  $('openList').innerHTML = html ||
+    '<div class="empty"><span class="big">🛋️</span>All clear! Feet up, honey.<br>Nothing on the list right now.</div>';
+
+  $('doneList').innerHTML = done.length ? done.map(taskHtml).join('') :
+    '<div class="empty">Nothing finished yet. First one gets confetti.</div>';
+
+  document.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener('click', () => taskAction(btn.dataset.action, btn.dataset.id));
+  });
+}
+
+function taskHtml(t) {
+  const mine = t.askedBy === identity.memberId;
+  const badge = '<span class="badge b-' + t.urgency.toLowerCase() + '">' + esc(t.urgency) + '</span>';
+  const rewardBadge = t.reward
+    ? '<span class="badge b-reward">Reward: ' + esc(t.reward) +
+      (t.rewardStatus === 'owed' ? ' — owed!' : t.rewardStatus === 'paid' ? ' — paid up' : '') + '</span>'
+    : '';
+  const due = t.dueDate ? ' · due ' + esc(t.dueDate) : '';
+  const asked = mine ? 'You asked' : esc(t.askedByName) + ' asked';
+  const nudged = t.nudges ? ' · nudged ' + t.nudges + (t.nudges === 1 ? ' time' : ' times') : '';
+  let actions = '';
+  if (t.status === 'open') {
+    actions =
+      '<button class="btn-mint" data-action="done" data-id="' + t.id + '">' +
+        (t.reward && !mine ? 'Done it — claim my reward!' : 'Done it!') + '</button>' +
+      (mine && partner() ? '<button class="btn-soft btn-small" data-action="nudge" data-id="' + t.id + '">Gentle nudge</button>' : '') +
+      '<button class="btn-ghost" data-action="remove" data-id="' + t.id + '">Remove</button>';
+  } else {
+    actions =
+      '<span style="color:var(--mint-deep);font-weight:700;align-self:center">Finished by ' + esc(t.doneByName) + '</span>' +
+      '<button class="btn-ghost" data-action="reopen" data-id="' + t.id + '">Not done yet</button>';
+  }
+  return '<div class="task' + (t.urgency === 'Urgent' && t.status === 'open' ? ' urgent' : '') +
+    (t.status === 'done' ? ' done-task' : '') + '">' +
+    '<div class="t-title">' + esc(t.title) + '</div>' +
+    (t.notes ? '<div style="margin-top:4px">' + esc(t.notes) + '</div>' : '') +
+    '<div class="t-meta">' + badge + rewardBadge + '<br>' + asked + due + nudged + '</div>' +
+    '<div class="t-actions">' + actions + '</div></div>';
+}
+
+async function taskAction(action, taskId) {
+  try {
+    const data = await api('POST',
+      '/api/lists/' + identity.code + '/tasks/' + taskId + '/' + action,
+      { memberId: identity.memberId });
+    list = data.list;
+    markEventsSeen();
+    if (action === 'done') { confetti(); toast('Done and dusted! Your honey has been told.'); }
+    if (action === 'nudge') toast('Nudge sent, sweetly.');
+    if (action === 'reward-paid') { confetti(); toast('Paid up. Everybody wins.'); }
+    render();
+  } catch (e) { toast(e.message); }
+}
+
+// quick ideas + reward chips
+$('quickIdeas').innerHTML = QUICK_IDEAS.map((q) =>
+  '<button type="button" class="chip" data-idea="' + esc(q) + '">' + esc(q) + '</button>').join('');
+document.querySelectorAll('[data-idea]').forEach((chip) => {
+  chip.addEventListener('click', () => { $('taskTitle').value = chip.dataset.idea; $('taskTitle').focus(); });
+});
+$('rewardChips').innerHTML = REWARD_IDEAS.map((r) =>
+  '<button type="button" class="chip reward" data-reward="' + esc(r) + '">' + esc(r) + '</button>').join('');
+document.querySelectorAll('[data-reward]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const selected = chip.classList.contains('selected');
+    document.querySelectorAll('[data-reward]').forEach((c) => c.classList.remove('selected'));
+    if (selected) { $('taskReward').value = ''; }
+    else { chip.classList.add('selected'); $('taskReward').value = chip.dataset.reward; }
+  });
+});
+let urgency = 'Whenever';
+document.querySelectorAll('#urgencySeg button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#urgencySeg button').forEach((b) => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    urgency = btn.dataset.u;
+  });
+});
+
+$('addBtn').addEventListener('click', async () => {
+  const title = $('taskTitle').value.trim();
+  if (!title) return showError('addError', 'Write the honey-do first, honey.');
+  showError('addError', '');
+  try {
+    const data = await api('POST', '/api/lists/' + identity.code + '/tasks', {
+      memberId: identity.memberId,
+      title,
+      notes: $('taskNotes').value.trim(),
+      urgency,
+      dueDate: $('taskDue').value,
+      reward: $('taskReward').value.trim(),
+    });
+    list = data.list;
+    markEventsSeen();
+    $('taskTitle').value = ''; $('taskNotes').value = '';
+    $('taskReward').value = ''; $('taskDue').value = '';
+    document.querySelectorAll('[data-reward]').forEach((c) => c.classList.remove('selected'));
+    toast(partner() ? 'On their list! ' + partner().name + ' will see it in seconds.' : 'On the list!');
+    render();
+  } catch (e) { showError('addError', e.message); }
+});
+
+$('leaveBtn').addEventListener('click', () => {
+  if (!confirm('Leave this list on this phone? The list itself stays — you can rejoin with the code and your name.')) return;
+  identity = null; list = null; saveIdentity();
+  $('app').classList.add('hidden');
+  $('welcome').classList.remove('hidden');
+});
+
+// ---------- sync: poll every 3 seconds ----------
+function markEventsSeen() {
+  if (list && list.events.length) {
+    lastEventId = list.events[list.events.length - 1].id;
+    localStorage.setItem('honeydo-last-event', lastEventId);
+  }
+}
+function buzzForNewEvents(newList) {
+  if (firstLoad) { // don't replay history on open
+    list = newList; markEventsSeen(); firstLoad = false; return;
+  }
+  const idx = newList.events.findIndex((e) => e.id === lastEventId);
+  const fresh = idx >= 0 ? newList.events.slice(idx + 1) : newList.events.slice(-3);
+  for (const ev of fresh) {
+    if (ev.actorId !== identity.memberId) {
+      toast(ev.text);
+      if (ev.type === 'task_done') confetti();
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+    }
+  }
+  list = newList;
+  markEventsSeen();
+}
+let polling = false;
+async function poll() {
+  if (!identity || polling) return;
+  polling = true;
+  try {
+    const data = await api('GET',
+      '/api/lists/' + identity.code + '?memberId=' + encodeURIComponent(identity.memberId));
+    $('syncStatus').textContent = 'Synced — same list on both phones';
+    if (JSON.stringify(data.list) !== JSON.stringify(list)) {
+      buzzForNewEvents(data.list);
+      render();
+    } else if (firstLoad) {
+      list = data.list; markEventsSeen(); firstLoad = false; render();
+    }
+  } catch (e) {
+    $('syncStatus').textContent = 'Connection hiccup — retrying…';
+  } finally { polling = false; }
+}
+setInterval(poll, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+// ---------- web push (optional, graceful) ----------
+async function maybeOfferPush() {
+  try { pushConfig = await api('GET', '/api/config'); } catch {}
+  const box = $('pushBox');
+  if (!pushConfig.pushEnabled || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    box.innerHTML = '';
+    return;
+  }
+  if (Notification.permission === 'granted') { subscribePush(); return; }
+  if (Notification.permission === 'denied') { box.innerHTML = ''; return; }
+  box.innerHTML = '<button class="btn-soft btn-small" id="pushBtn">Turn on phone buzzes for new honey-dos</button>';
+  $('pushBtn').addEventListener('click', async () => {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') { subscribePush(); box.innerHTML = ''; toast('Buzzes on!'); }
+  });
+}
+function urlBase64ToUint8Array(base64) {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+}
+async function subscribePush() {
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(pushConfig.vapidPublicKey),
+    });
+    await api('POST', '/api/lists/' + identity.code + '/push-subscribe',
+      { memberId: identity.memberId, subscription: sub.toJSON() });
+  } catch (e) { /* push is a bonus; in-app buzzes still work */ }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+// ---------- boot ----------
+if (identity) {
+  // Go straight to their list; if the code is stale, fall back to welcome.
+  api('GET', '/api/lists/' + identity.code + '?memberId=' + encodeURIComponent(identity.memberId))
+    .then((data) => { list = data.list; enterApp(); })
+    .catch(() => { identity = null; saveIdentity(); $('welcome').classList.remove('hidden'); });
+} else {
+  $('welcome').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
