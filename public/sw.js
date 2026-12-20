@@ -1,11 +1,11 @@
-// Honey-Do List service worker: handles Web Push buzzes.
+// Honey Dunn service worker: handles Web Push buzzes.
 // The app itself always loads fresh from the server (no offline caching of
 // the list, so both phones always see the same thing).
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'Honey-Do List', body: 'Something new on your list, honey.', url: '/' };
+  let data = { title: 'Honey Dunn', body: 'Something new on your list, honey.', url: '/' };
   try { data = { ...data, ...event.data.json() }; } catch (e) { /* keep defaults */ }
   event.waitUntil(
     self.registration.showNotification(data.title, {

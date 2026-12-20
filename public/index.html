@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fdf3e7">
-<title>Honey-Do List — No more "I thought you knew"</title>
+<title>Honey Dunn — Honey, done! No more "I thought you knew"</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,5 90,27 90,73 50,95 10,73 10,27' fill='%23f6c453' stroke='%23e8a33d' stroke-width='5'/%3E%3Cpath d='M50 68c-14-10-20-16-20-24 0-6 5-10 10-10 5 0 8 3 10 6 2-3 5-6 10-6 5 0 10 4 10 10 0 8-6 14-20 24z' fill='%23e86a92'/%3E%3C/svg%3E">
 <style>
@@ -153,8 +153,8 @@
 
   <div class="hero">
     <div class="bee">~ a little list for two ~</div>
-    <h1><span class="honey-word">Honey</span>-Do List</h1>
-    <div class="tag hand">No more "I thought you knew"</div>
+    <h1><span class="honey-word">Honey</span> Dunn</h1>
+    <div class="tag hand">Honey, done! No more "I thought you knew"</div>
     <p>Put it on the list, honey. It lands right on their phone — and when it's done, you hear about it. Sweeten the deal with a reward if you like.</p>
     <div class="steps">
       <div class="step"><b>1</b>Ask sweetly</div>
@@ -254,7 +254,7 @@
     </div>
   </main>
 
-  <p class="footer">Honey-Do List — ask sweetly, do it gladly, reward generously.</p>
+  <p class="footer">Honey Dunn — ask sweetly, do it gladly, reward generously.</p>
 </div>
 <div id="toasts"></div>
 
@@ -380,7 +380,7 @@ function render() {
     '<button class="btn-soft btn-small" id="shareCodeBtn" style="margin-top:10px">Share the code</button></div>';
   const shareBtn = $('shareCodeBtn');
   if (shareBtn) shareBtn.addEventListener('click', async () => {
-    const text = 'Join my Honey-Do List! Open ' + location.origin +
+    const text = 'Join my Honey Dunn! Open ' + location.origin +
       ' and enter code ' + prettyCode(list.code);
     if (navigator.share) { try { await navigator.share({ text }); return; } catch {} }
     try { await navigator.clipboard.writeText(text); toast('Copied! Paste it in a text to your honey.'); }
