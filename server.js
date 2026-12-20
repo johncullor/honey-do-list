@@ -1,4 +1,4 @@
-// Honey-Do List — real phone-to-phone syncing version.
+// Honey Dunn — real phone-to-phone syncing version.
 // One Node.js server, no build step, no required dependencies.
 // Run:  node server.js        (PORT env var respected, default 3000)
 // Data: JSON file (DATA_FILE env var, default ./data.json next to this file)
@@ -212,7 +212,7 @@ async function handleApi(req, res, parts, query) {
       members: [member], tasks: [], events: [],
     };
     db.lists[code] = list;
-    addEvent(list, 'created', member.id, `${name} started your Honey-Do list.`);
+    addEvent(list, 'created', member.id, `${name} started your Honey Dunn list.`);
     save();
     return sendJson(res, 201, { code, memberId: member.id, list: publicList(list) });
   }
@@ -249,7 +249,7 @@ async function handleApi(req, res, parts, query) {
       list.members.push(member);
       addEvent(list, 'joined', member.id, `${name} joined the list.`);
       save();
-      sendPush(list, member.id, 'Honey-Do List', `${name} joined your list!`);
+      sendPush(list, member.id, 'Honey Dunn', `${name} joined your list!`);
       return sendJson(res, 200, { code: list.code, memberId: member.id, list: publicList(list) });
     }
 
@@ -399,5 +399,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Honey-Do List running at http://localhost:${PORT}`);
+  console.log(`Honey Dunn running at http://localhost:${PORT}`);
 });
